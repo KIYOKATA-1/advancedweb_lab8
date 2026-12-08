@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publication Explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#catalog" data-catalog-link>Publication Explorer</a>
+      <nav class="desktop-only" aria-label="Main navigation">
+        <a href="#catalog" data-catalog-link>Catalog</a>
+      </nav>
+      <span class="workspace desktop-only">Research workspace</span>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section id="catalog-view" aria-labelledby="catalog-title">
+      <div class="catalog-heading">
+        <div>
+          <h1 id="catalog-title" tabindex="-1">Publication catalog</h1>
+          <p>Discover, organize and manage scientific research.</p>
+        </div>
+        <button class="button primary" type="button" data-action="create"><span aria-hidden="true">+</span> New publication</button>
+      </div>
+
+      <form id="filters" class="filter-grid" role="search" aria-label="Filter publications">
+        <label>Search publications
+          <input id="search" type="search" placeholder="Search by title or author" autocomplete="off">
+        </label>
+        <label>Category
+          <span class="select-wrap">
+            <select id="category-filter"><option value="">All categories</option></select>
+            <span class="select-display" aria-hidden="true">All categories</span>
+          </span>
+        </label>
+        <label>Publication year
+          <span class="select-wrap">
+            <select id="year-filter"><option value="">All years</option></select>
+            <span class="select-display" aria-hidden="true">All years</span>
+          </span>
+        </label>
+      </form>
+
+      <div class="results-heading">
+        <h2 id="results-count" aria-live="polite" aria-atomic="true">Loading publications...</h2>
+        <span id="disciplines" class="desktop-only" title="This local catalog starts with demonstration records." hidden>Across all disciplines</span>
+      </div>
+      <div id="results" aria-labelledby="results-count" role="region"></div>
+      <div id="pagination" class="pagination" hidden>
+        <p id="page-range"></p>
+        <nav id="page-buttons" aria-label="Publication pages"></nav>
+      </div>
+    </section>
+
+    <section id="details-view" aria-label="Publication details" hidden>
+      <a class="back-link" href="#catalog" data-catalog-link><span aria-hidden="true">←</span> Back to catalog</a>
+      <div id="detail-content" aria-live="polite"></div>
+    </section>
+    <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Publication Explorer</span>
+      <span class="desktop-only">A workspace for scientific knowledge</span>
+    </div>
+  </footer>
+
+  <dialog id="publication-dialog" aria-labelledby="form-title" aria-describedby="form-description">
+    <div class="dialog-heading">
+      <h2 id="form-title">New publication</h2>
+      <button type="button" class="button close-button" data-dismiss aria-label="Close publication form">×</button>
+    </div>
+    <p id="form-description" class="dialog-description">Add a scientific publication to your catalog.</p>
+    <form id="publication-form" novalidate>
+      <p id="form-alert" class="alert" role="alert" hidden></p>
+      <div class="fields">
+        <div class="field">
+          <label for="pub-title">Title *</label>
+          <input id="pub-title" name="title" placeholder="Enter the publication title" required aria-describedby="title-error" autofocus>
+          <p id="title-error" class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pub-author">Author *</label>
+          <input id="pub-author" name="author" placeholder="Enter the author name" required aria-describedby="author-error">
+          <p id="author-error" class="field-error" hidden></p>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="pub-category">Category *</label>
+            <div class="select-wrap">
+              <select id="pub-category" name="category" required aria-describedby="category-error"><option value="">Select a category</option></select>
+              <span class="select-display" aria-hidden="true">Select a category</span>
+            </div>
+            <p id="category-error" class="field-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="pub-year">Publication year *</label>
+            <input id="pub-year" name="year" type="text" inputmode="numeric" placeholder="e.g. 2024" required aria-describedby="year-error">
+            <p id="year-error" class="field-error" hidden></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pub-abstract">Abstract *</label>
+          <textarea id="pub-abstract" name="abstract" placeholder="Summarize the research and its key findings..." required aria-describedby="abstract-help abstract-error"></textarea>
+          <p id="abstract-help" class="field-help">Required. Briefly describe the publication.</p>
+          <p id="abstract-error" class="field-error" hidden></p>
+        </div>
+      </div>
+      <p class="required-note">* Required fields</p>
+      <div class="dialog-actions">
+        <button class="button" type="button" data-dismiss>Cancel</button>
+        <button id="save-publication" class="button primary" type="submit">Create publication</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <div class="dialog-heading">
+      <h2 id="delete-title">Delete publication?</h2>
+      <button class="button close-button" type="button" data-dismiss aria-label="Close confirmation">×</button>
+    </div>
+    <p id="delete-description" class="dialog-description"></p>
+    <p id="delete-alert" class="alert" role="alert" hidden></p>
+    <form id="delete-form" class="dialog-actions">
+      <button class="button" type="button" data-dismiss autofocus>Cancel</button>
+      <button class="button danger-button" type="submit">Delete publication</button>
+    </form>
+  </dialog>
+
+  <template id="card-template">
+    <article class="publication-card surface">
+      <div class="card-meta"><span class="category-tag"></span><span class="card-year"></span></div>
+      <h3></h3>
+      <p class="card-author"></p>
+      <div class="card-actions">
+        <a class="details-link">View Details</a>
+        <button type="button" class="text-button" data-action="edit">Edit</button>
+        <button type="button" class="text-button danger-text" data-action="delete">Delete</button>
+      </div>
+    </article>
+  </template>
+  <template id="skeleton-template">
+    <div class="skeleton-card surface" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </template>
+  <template id="panel-template">
+    <div class="state-panel surface">
+      <span class="panel-label"></span>
+      <h2></h2>
+      <p></p>
+      <button class="button primary" type="button"></button>
+    </div>
+  </template>
+  <template id="detail-template">
+    <article class="detail-card surface">
+      <div class="detail-meta"><span class="detail-category"></span><span class="detail-year"></span></div>
+      <h1 tabindex="-1"></h1>
+      <dl>
+        <div><dt>Author</dt><dd data-field="author"></dd></div>
+        <div><dt>Category</dt><dd data-field="category"></dd></div>
+        <div><dt>Publication year</dt><dd data-field="year"></dd></div>
+      </dl>
+      <section class="abstract-section" aria-labelledby="abstract-heading">
+        <h2 id="abstract-heading">Abstract</h2>
+        <div class="abstract-text"></div>
+      </section>
+      <div class="detail-actions">
+        <button class="button primary" type="button" data-action="edit">Edit publication</button>
+        <button class="button danger-text" type="button" data-action="delete">Delete publication</button>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
